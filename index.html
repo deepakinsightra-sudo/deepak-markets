@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deepak Markets — Personal Investment Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/styles.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="static/config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">DM</span><div><b>Deepak Markets</b><small>Personal investment terminal</small></div></div>
+    <form id="searchForm" class="search">
+      <input id="searchInput" placeholder="Symbol — e.g. TCS.NS, AAPL, BTC-USD" autocomplete="off" />
+      <button>Open</button>
+    </form>
+    <div class="status"><span id="statusDot" class="dot"></span><span id="clock"></span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="india">Indian Stocks</button>
+    <button data-tab="funds">Mutual Funds &amp; SIP</button>
+    <button data-tab="global">Global Markets</button>
+    <button data-tab="news">News &amp; Economy</button>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab active">
+      <div class="tiles" id="overviewTiles"></div>
+      <div class="grid two">
+        <div class="card span2">
+          <div class="card-head"><h3 id="ovChartTitle">NIFTY 50</h3><div class="periods" data-target="ov"></div></div>
+          <div class="chart" id="ovChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>My Watchlist</h3><small class="muted">click a row to open</small></div>
+          <table class="tbl" id="ovWatch"></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Latest Market News</h3></div>
+          <ul class="news" id="ovNews"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- INDIAN STOCKS -->
+    <section id="tab-india" class="tab">
+      <div class="grid two">
+        <div class="card">
+          <div class="card-head"><h3>Watchlist</h3>
+            <form id="addWatch" class="inline"><input id="addWatchInput" placeholder="Add e.g. SBIN.NS" /><button>+</button></form>
+          </div>
+          <table class="tbl" id="watchTable"></table>
+          <p class="hint">Use <code>.NS</code> for NSE and <code>.BO</code> for BSE. Saved in this browser.</p>
+        </div>
+        <div class="card span-rows">
+          <div class="card-head"><h3 id="stockTitle">Select a stock</h3><div class="periods" data-target="stock"></div></div>
+          <div class="stat-row" id="stockStats"></div>
+          <div class="chart tall" id="stockChart"></div>
+          <div class="profile" id="stockProfile"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Stock News</h3></div>
+          <ul class="news" id="stockNews"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MUTUAL FUNDS -->
+    <section id="tab-funds" class="tab">
+      <div class="grid two">
+        <div class="card">
+          <div class="card-head"><h3>Find a Fund</h3></div>
+          <form id="mfSearch" class="inline full"><input id="mfQuery" placeholder="e.g. Parag Parikh Flexi Cap Direct" /><button>Search</button></form>
+          <ul class="list" id="mfResults"></ul>
+          <div class="card-head mt"><h3>Saved Funds</h3></div>
+          <ul class="list" id="mfSaved"></ul>
+        </div>
+        <div class="card span-rows">
+          <div class="card-head"><h3 id="mfTitle">Select a fund</h3><div class="actions"><button id="mfSaveBtn" class="ghost" hidden>☆ Save</button></div></div>
+          <div class="stat-row" id="mfStats"></div>
+          <div class="periods" data-target="mf"></div>
+          <div class="chart" id="mfChart"></div>
+          <div class="card-head mt"><h3>SIP Back-test <small class="muted">on real NAV history</small></h3></div>
+          <form id="sipForm" class="sip">
+            <label>Monthly amount (₹)<input type="number" id="sipAmt" value="5000" min="100" step="100" /></label>
+            <label>Years<input type="number" id="sipYrs" value="5" min="1" max="30" /></label>
+            <label>SIP date<input type="number" id="sipDay" value="5" min="1" max="28" /></label>
+            <button>Run</button>
+          </form>
+          <div class="stat-row" id="sipStats"></div>
+          <div class="chart short" id="sipChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOBAL -->
+    <section id="tab-global" class="tab">
+      <div class="grid three" id="globalGroups"></div>
+      <div class="card">
+        <div class="card-head"><h3 id="glChartTitle">S&amp;P 500</h3><div class="periods" data-target="gl"></div></div>
+        <div class="chart" id="glChart"></div>
+      </div>
+    </section>
+
+    <!-- NEWS & ECONOMY -->
+    <section id="tab-news" class="tab">
+      <div class="grid two">
+        <div class="card span2">
+          <div class="card-head"><h3>Inflation (CPI, % year-on-year)</h3><small class="muted">Source: IMF via OpenBB</small></div>
+          <div class="chart" id="cpiChart"></div>
+          <div class="legend" id="cpiLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>India Market News</h3></div>
+          <ul class="news" id="newsIndia"></ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Global &amp; Economy News</h3></div>
+          <ul class="news" id="newsGlobal"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Data: OpenBB Platform (Yahoo Finance, IMF) &amp; AMFI via mfapi.in. Prices may be delayed. For personal research, not investment advice.</footer>
+
+  <script src="static/app.js"></script>
+</body>
+</html>
