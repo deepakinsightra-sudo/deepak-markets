@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: deepak-markets
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
